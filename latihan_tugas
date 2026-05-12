@@ -1,0 +1,122 @@
+# =========================
+# NOTE NODE
+# =========================
+
+class Note:
+    def __init__(self, title, content, tags):
+        self.title = title
+        self.content = content
+        self.tags = tags
+
+        # Doubly Linked List
+        self.next = None
+        self.prev = None
+
+
+# =========================
+# DOUBLY LINKED LIST
+# =========================
+
+class DoublyLinkedList:
+    def __init__(self):
+        self.head = None
+        self.tail = None
+
+    def add_note(self, note):
+        if self.head is None:
+            self.head = self.tail = note
+        else:
+            self.tail.next = note
+            note.prev = self.tail
+            self.tail = note
+
+    def display_forward(self):
+        current = self.head
+        while current:
+            print(f"{current.title} -> ", end="")
+            current = current.next
+        print("None")
+
+
+# =========================
+# MULTI TAG SYSTEM
+# =========================
+
+class TagSystem:
+    def __init__(self):
+        self.tags = {}
+
+    def add_note_tag(self, note):
+        for tag in note.tags:
+            if tag not in self.tags:
+                self.tags[tag] = []
+
+            self.tags[tag].append(note.title)
+
+    def display_tags(self):
+        for tag, notes in self.tags.items():
+            print(f"Tag: {tag}")
+            print("Notes:", notes)
+            print()
+
+
+# =========================
+# CIRCULAR BUFFER
+# =========================
+
+class CircularBuffer:
+    def __init__(self, size):
+        self.size = size
+        self.buffer = [None] * size
+        self.index = 0
+
+    def add_change(self, activity):
+        self.buffer[self.index] = activity
+        self.index = (self.index + 1) % self.size
+
+    def display(self):
+        print("Recent Changes:")
+        for item in self.buffer:
+            if item:
+                print("-", item)
+
+
+# =========================
+# TEST PROGRAM
+# =========================
+
+notes = DoublyLinkedList()
+
+note1 = Note(
+    "Kuliah Basis Data",
+    "Belajar normalisasi",
+    ["kuliah", "database"]
+)
+
+note2 = Note(
+    "Belanja",
+    "Beli beras dan minyak",
+    ["pribadi", "kebutuhan"]
+)
+
+notes.add_note(note1)
+notes.add_note(note2)
+
+print("=== Chronological View ===")
+notes.display_forward()
+
+tag_system = TagSystem()
+tag_system.add_note_tag(note1)
+tag_system.add_note_tag(note2)
+
+print("\n=== Tag System ===")
+tag_system.display_tags()
+
+sync = CircularBuffer(3)
+
+sync.add_change("Tambah note")
+sync.add_change("Edit note")
+sync.add_change("Hapus note")
+
+print("\n=== Sync History ===")
+sync.display()
